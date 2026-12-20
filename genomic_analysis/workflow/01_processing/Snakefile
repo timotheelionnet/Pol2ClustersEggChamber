@@ -1,0 +1,82 @@
+import os
+import glob
+configfile: "config.yaml"
+
+r1_files = glob.glob(os.path.join(config['input_dir'], "**", "*_R1_001.fastq.gz"), recursive=True)
+SAMPLES = [os.path.basename(f).replace("_R1_001.fastq.gz", "") for f in r1_files]
+
+rule all:
+    input:
+        expand(f"{config['output_dir']}/bigwig/{{sample}}.bw", sample=SAMPLES)
+
+rule fastqc:
+    input:
+        r1=lambda wildcards: glob.glob(os.path.join(config["input_dir"], "**", f"{wildcards.sample}_R1_001.fastq.gz"), recursive=True)[0],
+        r2=lambda wildcards: glob.glob(os.path.join(config["input_dir"], "**", f"{wildcards.sample}_R2_001.fastq.gz"), recursive=True)[0]
+    output:
+        f"{config['output_dir']}/fastqc/{{sample}}_R1_fastqc.html",
+        f"{config['output_dir']}/fastqc/{{sample}}_R2_fastqc.html"
+    shell:
+        "fastqc {input.r1} {input.r2} -o {config[output_dir]}/fastqc/"
+
+rule trim_galore:
+    input:
+        r1=lambda wildcards: glob.glob(os.path.join(config["input_dir"], "**", f"{wildcards.sample}_R1_001.fastq.gz"), recursive=True)[0],
+        r2=lambda wildcards: glob.glob(os.path.join(config["input_dir"], "**", f"{wildcards.sample}_R2_001.fastq.gz"), recursive=True)[0]
+    output:
+        r1_trimmed=f"{config['output_dir']}/trimmed/{{sample}}_R1_001_val_1.fq.gz",
+        r2_trimmed=f"{config['output_dir']}/trimmed/{{sample}}_R2_001_val_2.fq.gz"
+    shell:
+        "trim_galore --paired --quality {config[trim_quality]} --length {config[min_length]} --fastqc -o {config[output_dir]}/trimmed/ {input.r1} {input.r2}"
+
+rule align_ecoli:
+    input:
+        r1=f"{config['output_dir']}/trimmed/{{sample}}_R1_001_val_1.fq.gz",
+        r2=f"{config['output_dir']}/trimmed/{{sample}}_R2_001_val_2.fq.gz"
+    output:
+        bam=f"{config['output_dir']}/ecoli/{{sample}}.sorted.bam"
+    params:
+        index=config["ecoli_index"]
+    shell:
+        '''
+        bowtie2 -x {params.index} -1 {input.r1} -2 {input.r2} --local --very-sensitive-local -S {wildcards.sample}.ecoli.sam
+        samtools view -Sb {wildcards.sample}.ecoli.sam | samtools sort -o {output.bam}
+        samtools index {output.bam}
+        rm {wildcards.sample}.ecoli.sam
+        '''
+
+rule align_dmel:
+    input:
+        r1=f"{config['output_dir']}/trimmed/{{sample}}_R1_001_val_1.fq.gz",
+        r2=f"{config['output_dir']}/trimmed/{{sample}}_R2_001_val_2.fq.gz"
+    output:
+        bam=f"{config['output_dir']}/dmel/{{sample}}.filtered_noMT.bam"
+    params:
+        index=config["genome_index"],
+        mapq=config["mapq"]
+    shell:
+        '''
+        bowtie2 -x {params.index} -1 {input.r1} -2 {input.r2} --local --very-sensitive-local --no-unal -S {wildcards.sample}.sam
+        samtools view -Sb {wildcards.sample}.sam | samtools sort -o {wildcards.sample}.sorted.bam
+        samtools view -b -q {params.mapq} {wildcards.sample}.sorted.bam | samtools sort -o {wildcards.sample}.filtered.bam
+        samtools index {wildcards.sample}.filtered.bam
+        samtools idxstats {wildcards.sample}.filtered.bam | cut -f 1 | grep -v 'mitochondrion_genome' | xargs samtools view -b {wildcards.sample}.filtered.bam > {output.bam}
+        samtools index {output.bam}
+        rm {wildcards.sample}.sam {wildcards.sample}.sorted.bam {wildcards.sample}.filtered.bam
+        '''
+
+rule bam_to_bigwig:
+    input:
+        bam=f"{config['output_dir']}/dmel/{{sample}}.filtered_noMT.bam",
+        ecoli_bam=f"{config['output_dir']}/ecoli/{{sample}}.sorted.bam"
+    output:
+        bw=f"{config['output_dir']}/bigwig/{{sample}}.bw"
+    run:
+        import subprocess
+        ecoli_count = int(subprocess.check_output(f"samtools view -c -F 4 {input.ecoli_bam}", shell=True).decode().strip())
+        dros_reads = int(subprocess.check_output(f"samtools view -c -F 4 {input.bam}", shell=True).decode().strip())
+        reference_ecoli = config.get("reference_ecoli_reads", 700000)  # configurable E. coli read count with default fallback
+        scale_factor = reference_ecoli / ecoli_count
+        with open(f"{config['output_dir']}/scaling_factors.txt", "a") as log:
+            log.write(f"{wildcards.sample}\t{ecoli_count}\t{scale_factor:.8f}\n")
+        shell(f"bamCoverage -b {input.bam} -o {output.bw} --binSize {config['bin_size']} --scaleFactor {scale_factor:.8f} --normalizeUsing None --extendReads --centerReads")

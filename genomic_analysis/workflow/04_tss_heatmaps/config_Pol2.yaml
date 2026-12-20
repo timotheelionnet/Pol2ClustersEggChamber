@@ -1,0 +1,60 @@
+bw_dir: ../../data/bigwig_corrected/
+tss_bed: dm6_TSS.bed
+bin_size: 10
+upstream: 1000
+downstream: 1000
+top_n: 5000
+topN_sortRegions: descend
+topN_skipZeros: false
+log_pseudocount: 1.0
+
+blacklist_names:
+  - "gene_id_r36854"
+  - "gene_id_r34032"
+  - "gene_id_r37400"
+  - "gene_id_r39606"
+  - "gene_id_r36530"
+  - "gene_id_r36233"
+  - "gene_id_r39052"
+  - "gene_id_r34983"
+  - "gene_id_r34356"
+  - "gene_id_r39633"
+  - "gene_id_r39632"
+  - "gene_id_r39631"
+  - "gene_id_r34985"
+  - "gene_id_r34986"
+  - "gene_id_r39634"
+  - "gene_id_r39629"
+  - "gene_id_r39630"
+  - "gene_id_r34984"
+  - "gene_id_r29566"
+  - "gene_id_r31877"
+  - "gene_id_r31878"
+  - "gene_id_r5653"
+  - "gene_id_r7390"
+  - "gene_id_r7388"
+  - "gene_id_r7910"
+  - "gene_id_r7913"
+blacklist_chroms:
+  - "chrM"
+
+comparisons:
+  - prefix: "Pol2_v9"
+    samples:
+      - "DMSO_avg_bg_corrected.bw"
+      - "TRI_avg_bg_corrected.bw"
+      - "2batchall4_FP_bg_corrected.bw"
+    labels:
+      - "+DMSO"
+      - "+TRI"
+      - "+FP"
+
+# Colormap for heatmaps (matplotlib colormap name)
+colormap: RdBu_r
+
+# Colors for profile plot lines — one named colour or hex per sample, in order.
+# If omitted, colours are auto-picked from a built-in palette.
+profile_colors:
+  - "#7388B1"   # sample 1
+  - "#7388B1"   # sample 2
+  - "#7388B1"   # sample 3

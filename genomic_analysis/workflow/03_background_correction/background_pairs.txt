@@ -1,0 +1,13 @@
+input_dir ../../data/bigwig_average
+output_dir ../../data/bigwig_corrected
+2batchall4_no_DMSO_Pol2.bw No_Halo_avg.bw
+DMSO_avg.bw DMSO_No_Halo.bw
+DMSO_PAF1.bw DMSO_No_Halo.bw
+DMSO_Spt5.bw DMSO_No_Halo.bw
+2batchall4_FP.bw FP_No_Halo.bw
+FP_PAF1.bw FP_No_Halo.bw
+FP_Spt5.bw FP_No_Halo.bw
+TRI_avg.bw TRI_No_Halo.bw
+TRI_PAF1.bw TRI_No_Halo.bw
+TRI_Spt5.bw TRI_No_Halo.bw
+# Add more lines as needed, one pair per line
