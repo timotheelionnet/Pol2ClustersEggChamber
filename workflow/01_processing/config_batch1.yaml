@@ -1,0 +1,12 @@
+threads: 8
+genome_index: "../../resources/dm6_histone_consensus_masked"
+ecoli_index: "../../resources/ecoli_k12"
+
+input_dir: "../../data/fastq/batch1"
+output_dir: "results"
+
+bin_size: 5
+mapq: 30
+trim_quality: 20
+min_length: 20
+reference_ecoli_reads: 700000
