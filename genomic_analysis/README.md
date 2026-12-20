@@ -2,7 +2,7 @@
 
 Code for the Halo CUT&RUN data of the manuscript *Transcription machinery clustering by Integrator synchronizes histone gene expression*: Pol II (Halo-Rpb1), Spt5 and PAF1 in *Drosophila* stage-10 ovaries treated with DMSO, triptolide (TRI) or flavopiridol (FP), with non-Halo (*w1118*) ovaries as negative controls and *E. coli* DNA as spike-in. The procedures are described in the Methods sections "CUT&RUN library preparation" and "CUT&RUN data processing".
 
-Sequencing data: GEO **GSE334998**.
+Sequencing data: GEO **GSE334998**. The raw reads (paired FASTQ) are in SRA, BioProject PRJNA1477082, linked from each GEO sample; the per-replicate and background-corrected bigWigs are GEO supplementary files.
 
 ## Workflow
 
@@ -20,23 +20,23 @@ Each step folder has a README with the details, inputs and outputs.
 
 ## Reference genome
 
-The custom dm6 genome, in which the histone locus is represented by a single consensus repeat unit, is attached to this repository as release `genome-v1`. See `genome/README.md`.
+The custom dm6 genome, in which the histone locus is represented by a single consensus repeat unit, is attached to the timotheelionnet/Pol2ClustersEggChamber repository as release `genome-v1`. See `genome/README.md`.
 
 ## How to run
 
-Each step is run from inside its own folder. Paths in the configs and scripts are relative to that folder and expect the following layout at the top of the repository (not tracked by git):
+Each step is run from inside its own folder. Paths in the configs and scripts are relative to that folder and expect the following layout inside `genomic_analysis/` (not tracked by git):
 
 ```
 resources/   Bowtie2 indexes: dm6_histone_consensus_masked.*.bt2 (custom genome), ecoli_k12.*.bt2 (spike-in)
 data/
-  fastq/batch1/              paired FASTQ (*_R1_001.fastq.gz, *_R2_001.fastq.gz), GEO GSE334998
+  fastq/batch1/              paired FASTQ (*_R1_001.fastq.gz, *_R2_001.fastq.gz) from SRA (GEO GSE334998)
   fastq/batch2/
   bigwig_per_replicate/      spike-in-scaled bigWigs, one per replicate (step 1), named <factor>_<condition>-rep<n>.bw
   bigwig_average/            replicate means (step 2)
   bigwig_corrected/          replicate means minus the matched non-Halo control (step 3)
 ```
 
-**Setup.** Genome: `gh release download genome-v1 --repo FeiyueLu92/cutrun_histone_clustering`, then `gunzip dm6_histone_consensus_masked.fa.gz` and `bowtie2-build dm6_histone_consensus_masked.fa resources/dm6_histone_consensus_masked`. Spike-in: *E. coli* K-12 MG1655 (RefSeq NC_000913.3), `bowtie2-build ecoli_k12.fasta resources/ecoli_k12`.
+**Setup.** Genome: `gh release download genome-v1 --repo timotheelionnet/Pol2ClustersEggChamber`, then `gunzip dm6_histone_consensus_masked.fa.gz` and `bowtie2-build dm6_histone_consensus_masked.fa resources/dm6_histone_consensus_masked`. Spike-in: *E. coli* K-12 MG1655 (RefSeq NC_000913.3), `bowtie2-build ecoli_k12.fasta resources/ecoli_k12`.
 
 **Software.** FastQC, Trim Galore, Bowtie2, SAMtools, deepTools (bamCoverage, bigwigCompare, computeMatrix, plotHeatmap, plotProfile), Snakemake, UCSC `bigWigAverageOverBed`; Python 3 with numpy, PyYAML and pyBigWig (cairosvg for `restyle_heatmap_figure.py`); R with dplyr, readr and tidyr.
 

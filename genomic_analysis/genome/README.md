@@ -2,7 +2,7 @@
 
 **Custom *Drosophila* genome.** dm6 in which the histone locus repeats are replaced by a single instance of the ~5 kb consensus repeat unit, followed by unspecified bases (N) so that chr2L downstream of the histone locus keeps the dm6 coordinates (Methods, "CUT&RUN data processing"). Reads from the ~110 histone repeats therefore pile up on one repeat unit.
 
-The FASTA files are larger than GitHub's limit for files in a repository and are attached to this repository as release `genome-v1`:
+The FASTA files are larger than GitHub's limit for files in a repository and are attached to this repository (timotheelionnet/Pol2ClustersEggChamber) as release `genome-v1`:
 
 | File | Description | md5 (uncompressed FASTA) |
 |---|---|---|
@@ -15,7 +15,7 @@ The two FASTA files have the same sequences, lengths and histone locus, except f
 Download, check and index:
 
 ```
-gh release download genome-v1 --repo FeiyueLu92/cutrun_histone_clustering
+gh release download genome-v1 --repo timotheelionnet/Pol2ClustersEggChamber
 md5sum -c md5sums.txt          # on macOS: md5 -r <file>
 gunzip dm6_histone_consensus_masked.fa.gz
 bowtie2-build dm6_histone_consensus_masked.fa resources/dm6_histone_consensus_masked
