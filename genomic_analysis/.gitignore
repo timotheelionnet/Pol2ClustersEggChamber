@@ -1,0 +1,23 @@
+# data never goes in this repo (raw and processed data stay on lab storage / GEO)
+*.bam
+*.bai
+*.sam
+*.bw
+*.bigwig
+*.bedgraph
+*.fq
+*.fq.gz
+*.fastq
+*.fastq.gz
+*.fa
+*.fasta
+*.fa.fai
+*.bt2
+*.gz
+*.npz
+results/
+.snakemake/
+.DS_Store
+__pycache__/
+data/
+resources/
